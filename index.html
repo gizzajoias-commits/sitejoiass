@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gizelle Ribeiro Joias em Prata - BH/MG</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <style>
+        /* Configurações Globais e Efeitos de Luxo */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; scroll-behavior: smooth; }
+        :root {
+            --bg-color: #ffffff; --text-dark: #111111; --text-muted: #666666;
+            --gray-light: #f7f7f7; --border-color: #eeeeee; --star-color: #ffb800;
+            --primary-accent: #820ad1;
+            --transition-premium: all 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+        body { background-color: var(--bg-color); color: var(--text-dark); overflow-x: hidden; }
+
+        /* Animação de Entrada Fluida */
+        @keyframes premiumFadeIn { 
+            from { opacity: 0; transform: translateY(30px); filter: blur(8px); } 
+            to { opacity: 1; transform: translateY(0); filter: blur(0); } 
+        }
+        .animate-smooth { animation: premiumFadeIn 1s cubic-bezier(0.25, 1, 0.5, 1) forwards; }
+
+        /* Top Bar & Header */
+        .top-bar { background-color: var(--text-dark); color: #fff; text-align: center; padding: 10px; font-size: 11px; text-transform: uppercase; font-weight: 600; letter-spacing: 1px; transition: var(--transition-premium); }
+        header { background: #fff; border-bottom: 1px solid var(--border-color); position: sticky; top: 0; z-index: 999; }
+        .header-main { display: flex; justify-content: space-between; align-items: center; padding: 15px 5%; max-width: 1400px; margin: 0 auto; flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: 2px; color: var(--text-dark); text-decoration: none; transition: var(--transition-premium); }
+        .logo:hover { color: var(--primary-accent); letter-spacing: 3px; }
+        .location-tag { font-size: 10px; color: var(--text-muted); display: block; letter-spacing: 1px; font-weight: 500; margin-top: 2px; }
+        
+        .search-container { flex: 1; min-width: 250px; max-width: 500px; position: relative; }
+        .search-container input { width: 100%; padding: 12px 20px; border: 1px solid #ccc; border-radius: 25px; outline: none; font-size: 13px; transition: var(--transition-premium);}
+        .search-container input:focus { border-color: var(--primary-accent); box-shadow: 0 0 20px rgba(130, 10, 209, 0.15); }
+
+        .cart-icon-btn { background: none; border: none; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; gap: 8px; text-transform: uppercase; transition: var(--transition-premium); }
+        .cart-icon-btn:hover { transform: scale(1.05); color: var(--primary-accent); }
+        .cart-count { background: var(--text-dark); color: #fff; padding: 2px 8px; border-radius: 10px; font-size: 12px; transition: var(--transition-premium); }
+
+        /* Menu de Categorias */
+        .nav-menu { display: flex; justify-content: flex-start; gap: 25px; padding: 15px 5%; border-top: 1px solid var(--border-color); overflow-x: auto; scrollbar-width: none; }
+        .nav-menu::-webkit-scrollbar { display: none; }
+        .nav-menu a { text-decoration: none; color: var(--text-dark); font-size: 12px; font-weight: 600; text-transform: uppercase; transition: var(--transition-premium); white-space: nowrap; padding-bottom: 5px; border-bottom: 2px solid transparent; }
+        .nav-menu a:hover, .nav-menu a.active { color: var(--primary-accent); border-bottom-color: var(--primary-accent); transform: translateY(-3px); }
+
+        /* Banner Carrossel Soft Transition */
+        .slider-container { width: 100%; height: 300px; position: relative; overflow: hidden; background: #f0f0f0; }
+        .slide { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; opacity: 0; filter: blur(15px); transform: scale(1.05); transition: opacity 1.5s ease-in-out, filter 1.5s ease-in-out, transform 1.5s ease-in-out; padding: 20px;}
+        .slide.active { opacity: 1; filter: blur(0); transform: scale(1); z-index: 1; }
+        .slide h2 { font-size: 28px; font-weight: 400; text-transform: uppercase; letter-spacing: 3px; margin-bottom: 10px; }
+        .slide p { font-size: 14px; max-width: 600px; color: #444; }
+        .slide-1 { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); }
+        .slide-2 { background: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%); }
+
+        /* Vitrine com Efeito de Elevação */
+        .section-container { max-width: 1300px; margin: 0 auto; padding: 40px 5%; }
+        .section-title { text-align: center; font-size: 20px; text-transform: uppercase; letter-spacing: 2px; font-weight: 500; margin-bottom: 40px; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 30px; transition: var(--transition-premium); }
+        
+        .product-card { background: #fff; border: 1px solid var(--border-color); padding: 20px; text-align: center; display: flex; flex-direction: column; transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); border-radius: 8px; }
+        .product-card:hover { transform: translateY(-12px) scale(1.03); box-shadow: 0 30px 60px rgba(0,0,0,0.06); border-color: #e2e2e2; }
+        .product-card img { width: 100%; aspect-ratio: 1/1; object-fit: cover; border-radius: 6px; margin-bottom: 15px; transition: var(--transition-premium); background-color: #f8f9fa; }
+        .product-name { font-size: 13px; font-weight: 500; text-transform: uppercase; margin-bottom: 8px; height: 34px; overflow: hidden; }
+        .product-price { font-size: 16px; font-weight: 700; margin-bottom: 15px; }
+        
+        .btn-comprar { background-color: var(--text-dark); color: #fff; border: none; padding: 12px; font-size: 12px; text-transform: uppercase; font-weight: 600; cursor: pointer; width: 100%; transition: var(--transition-premium); border-radius: 4px; }
+        .btn-comprar:hover { background-color: var(--primary-accent); box-shadow: 0 10px 20px rgba(130, 10, 209, 0.25); }
+
+        /* Sacola Lateral */
+        .cart-sidebar { position: fixed; top: 0; right: 0; width: 100%; max-width: 400px; height: 100%; background: #fff; box-shadow: -15px 0 45px rgba(0,0,0,0.12); z-index: 1000; transform: translateX(100%); transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); display: flex; flex-direction: column; padding: 30px; }
+        .cart-sidebar.open { transform: translateX(0); }
+        .cart-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 15px; margin-bottom: 20px; }
+        .close-cart { background: none; border: none; font-size: 24px; cursor: pointer; transition: var(--transition-premium); }
+        .close-cart:hover { transform: rotate(90deg) scale(1.2); color: #cc0000; }
+        .cart-items-container { flex: 1; overflow-y: auto; }
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #f9f9f9; animation: premiumFadeIn 0.6s ease; }
+        .btn-remove { background: none; border: none; color: #cc0000; font-size: 11px; font-weight: 600; text-transform: uppercase; cursor: pointer; }
+        
+        /* Notificações Dinâmicas */
+        .gift-progress { background: #fff3cd; color: #856404; padding: 12px; font-size: 12px; text-align: center; border-radius: 6px; margin-bottom: 15px; font-weight: 500; border: 1px solid #ffeeba; animation: premiumFadeIn 0.6s ease; }
+        .gift-success { background: #d4edda; color: #155724; padding: 12px; font-size: 12px; text-align: center; border-radius: 6px; margin-bottom: 15px; font-weight: 600; border: 1px solid #c3e6cb; animation: premiumFadeIn 0.6s ease; }
+        .installment-info { background: #f8f9fa; border: 1px dashed #ccc; padding: 8px; text-align: center; font-size: 11px; color: var(--text-dark); border-radius: 4px; margin-bottom: 15px; font-weight: 600; }
+
+        .cart-summary { border-top: 1px solid var(--border-color); padding-top: 20px; }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 14px; }
+        .btn-checkout { background-color: var(--text-dark); color: white; width: 100%; padding: 15px; border: none; text-transform: uppercase; font-weight: 600; margin-top: 15px; cursor: pointer; transition: var(--transition-premium); border-radius: 4px; }
+        .btn-checkout:hover { background-color: var(--primary-accent); box-shadow: 0 10px 20px rgba(130, 10, 209, 0.25); }
+
+        /* Modal Transparente Blur */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.4); z-index: 2000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(12px); transition: var(--transition-premium); }
+        .modal-overlay.open { display: flex; }
+        .checkout-modal { background: #fff; padding: 25px; width: 95%; max-width: 500px; border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.1); animation: premiumFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1); max-height: 90vh; overflow-y: auto; }
+        
+        .checkout-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; }
+        .checkout-fields .full-width { grid-column: span 2; }
+        .checkout-fields input, .checkout-fields select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 13px; font-family: 'Montserrat'; outline: none; transition: var(--transition-premium); background: white;}
+        .checkout-fields input:focus, .checkout-fields select:focus { border-color: var(--primary-accent); }
+
+        .payment-options { display: flex; flex-direction: column; gap: 10px; margin: 15px 0; }
+        .payment-method { border: 1px solid #ccc; padding: 12px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 500; font-size: 13px; transition: var(--transition-premium); }
+        .payment-method.selected { border-color: var(--primary-accent); background: #fbf7ff; transform: scale(1.01); }
+        .checkout-action-btn { background: var(--primary-accent); color: #fff; border: none; padding: 15px; width: 100%; font-weight: 600; text-transform: uppercase; cursor: pointer; border-radius: 8px; transition: var(--transition-premium); }
+        .checkout-action-btn:hover { box-shadow: 0 10px 25px rgba(130, 10, 209, 0.35); }
+
+        /* FAQ */
+        .faq-section { max-width: 800px; margin: 40px auto; padding: 0 5%; }
+        .faq-item { margin-bottom: 12px; border: 1px solid var(--border-color); border-radius: 6px; overflow: hidden; }
+        .faq-trigger { width: 100%; text-align: left; padding: 16px; background: #fff; border: none; font-weight: 600; font-family: 'Montserrat'; cursor: pointer; display: flex; justify-content: space-between; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; transition: var(--transition-premium); }
+        .faq-trigger:hover { background: #fafafa; color: var(--primary-accent); }
+        .faq-content { display: none; padding: 16px; font-size: 13px; color: #555; line-height: 1.6; background: #fafafa; border-top: 1px solid var(--border-color); animation: premiumFadeIn 0.6s ease; }
+
+        /* Avaliações */
+        .reviews-section { background: var(--gray-light); padding: 50px 5%; }
+        .reviews-wrapper { max-width: 800px; margin: 0 auto; }
+        .review-card { background: #fff; padding: 20px; margin-bottom: 15px; border: 1px solid var(--border-color); border-radius: 8px; animation: premiumFadeIn 0.8s cubic-bezier(0.25, 1, 0.5, 1); transition: var(--transition-premium); }
+        .review-card:hover { transform: translateX(5px); border-color: #ddd; }
+        .verified-badge { color: #25d366; font-size: 11px; font-weight: 700; text-transform: uppercase; margin-left: 10px; }
+        
+        .review-form-container { background: #fff; border: 1px solid var(--border-color); padding: 25px; border-radius: 8px; margin-bottom: 35px; }
+        .review-form-container h4 { text-transform: uppercase; font-size: 14px; margin-bottom: 15px; }
+        .form-group { margin-bottom: 15px; display: flex; flex-direction: column; }
+        .form-group label { font-size: 11px; font-weight: 600; margin-bottom: 5px; text-transform: uppercase; }
+        .form-group input, .form-group select, .form-group textarea { padding: 10px; border: 1px solid #ccc; border-radius: 4px; font-family: 'Montserrat'; font-size: 13px; outline: none; transition: var(--transition-premium); }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary-accent); box-shadow: 0 0 10px rgba(130, 10, 209, 0.1); }
+        .btn-submit-review { background: var(--text-dark); color: white; border: none; padding: 12px; text-transform: uppercase; font-weight: 600; font-size: 12px; cursor: pointer; border-radius: 4px; transition: var(--transition-premium); width: 100%; }
+        .btn-submit-review:hover { background-color: var(--primary-accent); box-shadow: 0 10px 20px rgba(130, 10, 209, 0.25); }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+     ATACADO DIRETO DE FÁBRICA <span style="margin: 0 10px;">|</span> BRINDE PORTA-JOIAS E FRETE GRÁTIS ACIMA DE R$ 500 |  Taxa única para todo o Brasil de 19,90
+</div>
+
+<header>
+   <header>
+    <div class="header-main">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <a href="#" class="logo" onclick="filterCategory('todos')">
+                Gizelle Ribeiro
+                <span class="location-tag">Joias em Prata • Belo Horizonte, MG</span>
+            </a>
+            
+            <a href="https://www.instagram.com/gizapratas?igsh=Y3d1cHkyNnFxOWk2&utm_source=qr" target="_blank" class="insta-pulsing-icon" style="color: #E1306C; font-size: 24px; text-decoration: none; display: inline-flex; align-items: center;" title="Visite nosso Instagram">
+                <i class="fab fa-instagram"></i>
+            </a>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Buscar joias..." onkeyup="searchProducts()">
+        </div>
+        <button class="cart-icon-btn" onclick="toggleCart(true)">
+            Sacola <span class="cart-count" id="cart-count-badge">0</span>
+        </button>
+    </div>
+</header>
+
+<style>
+.insta-pulsing-icon {
+    animation: pulseEffect 2s infinite ease-in-out;
+    transition: transform 0.2s ease;
+}
+
+/* Animação de pulsação contínua */
+@keyframes pulseEffect {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.18); } /* Dá um leve zoom chamando atenção */
+    100% { transform: scale(1); }
+}
+
+/* Quando o cliente passa o mouse, a pulsação para e o ícone cresce um pouquinho mais */
+.insta-pulsing-icon:hover {
+    animation-play-state: paused;
+    transform: scale(1.25);
+}
+</style>
+        
+        <nav class="nav-menu" id="navMenu">
+            <a href="#" class="active" onclick="filterCategory('todos')">Ver Todos</a>
+            <a href="#" onclick="filterCategory('colares')">Colares</a>
+            <a href="#" onclick="filterCategory('berloques')">Berloques</a>
+            <a href="#" onclick="filterCategory('aneis')">Anéis</a>
+            <a href="#" onclick="filterCategory('brincos')">Brincos</a>
+            <a href="#" onclick="filterCategory('argolas')">Argolas</a>
+            <a href="#" onclick="filterCategory('pulseiras')">Pulseiras</a>
+            
+            
+            
+            <a href="#" onclick="filterCategory('pingente')">Pingente</a>
+            
+        </nav>
+    </header>
+
+    <section class="slider-container">
+        <div class="slide slide-1 active">
+            <h2>Prata 925 Legítima</h2>
+            <p>Peças com brilho eterno e certificado de garantia vitalícia da autenticidade da prata.</p>
+        </div>
+        <div class="slide slide-2">
+            <h2>Porta-Joias de Brinde</h2>
+            <p>Compre R$ 500 ou mais e ganhe um estojo exclusivo para organizar suas peças.</p>
+        </div>
+    </section>
+
+    <main class="section-container">
+        <h3 class="section-title" id="vitrine-title">Nossas Joias</h3>
+        <div class="product-grid" id="productGrid">
+        </div>
+    </main>
+
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h4>Sua Sacola</h4>
+            <button class="close-cart" onclick="toggleCart(false)">&times;</button>
+        </div>
+        <div id="gift-notification"></div>
+        <div id="installment-notification"></div>
+        <div class="cart-items-container" id="cart-items"></div>
+        <div class="cart-summary">
+            <div class="summary-row"><span>Subtotal:</span><span id="cart-subtotal">R$ 0,00</span></div>
+            <div class="summary-row"><span>Frete:</span><span id="cart-shipping">R$ 19,90</span></div>
+            <div class="summary-row" style="font-weight: 700; font-size: 16px; margin-top: 10px;">
+                <span>Total:</span><span id="cart-total">R$ 0,00</span>
+            </div>
+            <button class="btn-checkout" onclick="openCheckout()">Ir para Pagamento</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="checkout-modal">
+        <div class="checkout-modal">
+            <h3 style="text-transform: uppercase; margin-bottom: 15px; font-size: 15px;">Dados de Entrega & Pagamento</h3>
+            
+            <div class="checkout-fields">
+                <input type="text" id="shipNome" class="full-width" placeholder="Nome Completo">
+                <input type="text" id="shipCPF" class="full-width" placeholder="CPF (Apenas números)" maxlength="14" oninput="maskCPF(this)">
+                <input type="text" id="shipCEP" placeholder="CEP" maxlength="9" oninput="maskCEP(this)" onblur="buscarCEP(this.value)">
+                <input type="text" id="shipEnd" class="full-width" placeholder="Endereço (Rua, Avenida...)">
+                <input type="text" id="shipNum" placeholder="Número / Ap">
+                <input type="text" id="shipBairro" placeholder="Bairro">
+                <input type="text" id="shipCidade" placeholder="Cidade">
+                
+                <select id="shipEstado">
+                    <option value="">Selecione o Estado</option>
+                    <option value="AC">Acre</option>
+                    <option value="AL">Alagoas</option>
+                    <option value="AP">Amapá</option>
+                    <option value="AM">Amazonas</option>
+                    <option value="BA">Bahia</option>
+                    <option value="CE">Ceará</option>
+                    <option value="DF">Distrito Federal</option>
+                    <option value="ES">Espírito Santo</option>
+                    <option value="GO">Goiás</option>
+                    <option value="MA">Maranhão</option>
+                    <option value="MT">Mato Grosso</option>
+                    <option value="MS">Mato Grosso do Sul</option>
+                    <option value="MG" selected>Minas Gerais</option>
+                    <option value="PA">Pará</option>
+                    <option value="PB">Paraíba</option>
+                    <option value="PR">Paraná</option>
+                    <option value="PE">Pernambuco</option>
+                    <option value="PI">Piauí</option>
+                    <option value="RJ">Rio de Janeiro</option>
+                    <option value="RN">Rio Grande do Norte</option>
+                    <option value="RS">Rio Grande do Sul</option>
+                    <option value="RO">Rondônia</option>
+                    <option value="RR">Roraima</option>
+                    <option value="SC">Santa Catarina</option>
+                    <option value="SP">São Paulo</option>
+                    <option value="SE">Sergipe</option>
+                    <option value="TO">Tocantins</option>
+                </select>
+            </div>
+
+            <h4 style="text-transform: uppercase; margin-top: 15px; font-size: 13px;">Forma de Pagamento</h4>
+            <div class="payment-options">
+                <label class="payment-method selected" onclick="selectPayment('pix')">
+                    <input type="radio" name="payment" value="pix" checked> Pix (Liberado Imediatamente)
+                </label>
+                <label class="payment-method" onclick="selectPayment('cartao')">
+                    <input type="radio" name="payment" value="cartao"> Cartão de Crédito (InfinityPay) ou outro 
+                </label>
+            </div>
+            <button class="checkout-action-btn" onclick="processCheckout()">Enviar Pedido Preenchido</button>
+            <button class="btn-remove" style="margin-top: 15px; display: block; width: 100%; text-align: center;" onclick="closeCheckout()">Voltar</button>
+        </div>
+    </div>
+
+    <section class="reviews-section">
+        <div class="reviews-wrapper">
+            <h3 class="section-title" style="margin-bottom: 15px;">
+                Avaliações em Tempo Real (<span id="comment-count">0</span>)
+            </h3>
+            
+            <div class="review-form-container">
+                <h4>Deixe sua Opinião</h4>
+                <div>
+                    <div class="form-group">
+                        <label>Seu Nome</label>
+                        <input type="text" id="revName" placeholder="Ex: Patrícia Alves">
+                    </div>
+                    <div class="form-group">
+                        <label>Nota</label>
+                        <select id="revStars">
+                            <option value="★★★★★">5 Estrelas ★★★★★</option>
+                            <option value="★★★★">4 Estrelas ★★★★</option>
+                            <option value="★★★">3 Estrelas ★★★</option>
+                            <option value="★★">2 Estrelas ★★</option>
+                            <option value="★">1 Estrela ★</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Comentário</label>
+                        <textarea id="revText" rows="3" placeholder="O que achou das joias e condições da Gizelle Ribeiro?"></textarea>
+                    </div>
+                    <button type="button" onclick="publicarComentario()" class="btn-submit-review">Publicar Agora</button>
+                </div>
+            </div>
+
+            <div id="reviewsList">
+                <p style="text-align: center; color: #888; font-size: 12px;">Conectando ao banco de dados...</p>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const firebaseConfig = { databaseURL: "https://joias-eb261-default-rtdb.firebaseio.com/" };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const avaliacoesRef = db.ref('avaliacoes');
+
+        function publicarComentario() {
+            const nome = document.getElementById('revName').value.trim();
+            const estrelas = document.getElementById('revStars').value;
+            const texto = document.getElementById('revText').value.trim();
+            if(!nome || !texto) { alert('Por favor, preencha o seu nome e o comentário!'); return; }
+            const dataAgora = new Date().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+            avaliacoesRef.push({ nome: nome, stars: estrelas, text: texto, dataEnvio: dataAgora }, function(error) {
+                if (error) {
+                    alert('Erro na gravação!');
+                } else {
+                    document.getElementById('revName').value = '';
+                    document.getElementById('revText').value = '';
+                    alert('Avaliação enviada com sucesso!');
+                }
+            });
+        }
+
+        avaliacoesRef.on('value', (snapshot) => {
+            const container = document.getElementById('reviewsList');
+            const counterElement = document.getElementById('comment-count');
+            container.innerHTML = ''; const dados = snapshot.val();
+            if (!dados) { counterElement.innerText = "0"; container.innerHTML = '<p style="text-align:center;font-size:13px;color:#666;">Seja a primeira pessoa a comentar!</p>'; return; }
+            counterElement.innerText = Object.keys(dados).length;
+            Object.keys(dados).reverse().forEach(key => {
+                const item = dados[key];
+                container.innerHTML += `<div class="review-card"><div style="margin-bottom: 5px;"><span style="font-weight: 600; font-size: 13px;">${item.nome}</span><span class="verified-badge">✔ Compra Verificada</span></div><div style="color: var(--star-color); font-size: 12px; margin-bottom: 5px;">${item.stars}</div><p style="font-size: 13px; color:#222; line-height:1.5;">${item.text}</p><small style="font-size:10px; color:#999; display:block; margin-top:8px;">Publicado em: ${item.dataEnvio}</small></div>`;
+            });
+        });
+    </script>
+
+    <script>
+        const whatsappNumber = "553185440025"; 
+        const shippingCost = 19.90;
+        const targetThreshold = 500.00;
+        let cart = [];
+        let selectedPaymentType = 'pix';
+        let currentSlide = 0;
+
+        // BANCO DE DADOS COMPLETO (105 Iniciais + 49 Brincos e Argolas Novos = 154 Peças Ordenadas)
+        const catalog = [
+            // --- COLARES ATUALIZADOS ---
+            { id: 1, name: "Colar 3 Tranças", price: "", category: "colares", img: "https://i.ibb.co/fG22g5Pw/Colar-3-Tran-as-199-00.jpg" },
+            { id: 2, name: "Colar 40cm", price: "", category: "colares", img: "https://i.ibb.co/fzChVsk4/Colar-40cm-99-00.jpg" },
+            { id: 3, name: "Colar Amor", price: "", category: "colares", img: "https://i.ibb.co/Q7KZs8Ny/Colar-Amor-119-00.jpg" },
+            { id: 4, name: "Colar Borboleta", price: "", category: "colares", img: "https://i.ibb.co/MyxTT6kF/Colar-Borboleta-129-00.jpg" },
+            { id: 5, name: "Colar Cobra", price: "", category: "colares", img: "https://i.ibb.co/KcGBRHgn/Colar-Cobra-109-00.jpg" },
+            { id: 6, name: "Colar com Pingente", price: "", category: "colares", img: "https://i.ibb.co/Q3vTV695/Colar-com-Pingente-119-00.jpg" },
+            { id: 7, name: "Colar Coração", price: "", category: "colares", img: "https://i.ibb.co/2YRwzkp9/Colar-Cora-o-129-00.jpg" },
+            { id: 8, name: "Colar Coração Delicado", price: "", category: "colares", img: "https://i.ibb.co/m5tXdQgD/Colar-Cora-o-Delicado-129-00.jpg" },
+            { id: 9, name: "Colar Coração V1", price: "", category: "colares", img: "https://i.ibb.co/HpNK1thQ/Colar-Cora-o-V1-109-00.jpg" },
+            { id: 10, name: "Colar Coração Vazado", price: "", category: "colares", img: "https://i.ibb.co/CKWBLfdm/Colar-Cora-o-Vazado-119-00.jpg" },
+            { id: 11, name: "Colar Coração Zé P", price: "", category: "colares", img: "https://i.ibb.co/RmDQ4sJ/Colar-Cora-o-Ze-P-119-00.jpg" },
+            { id: 12, name: "Colar Coração Zircônias", price: "", category: "colares", img: "https://i.ibb.co/rGpnHMMq/Colar-Cora-o-Zirconias-129-00.jpg" },
+            { id: 13, name: "Colar Coraçõezinhos", price: "", category: "colares", img: "https://i.ibb.co/b5RfT0tx/Colar-Cora-ozinhos-99-00.jpg" },
+            { id: 14, name: "Colar Cruz", price: "", category: "colares", img: "https://i.ibb.co/Cd7Gsfb/Colar-Cruz-129-00.jpg" },
+            { id: 15, name: "Colar Cruz Média", price: "", category: "colares", img: "https://i.ibb.co/8Dc7qFtc/Colar-Cruz-Media-129-00.jpg" },
+            { id: 16, name: "Colar em Pedra Natural", price: "", category: "colares", img: "https://i.ibb.co/x0bt4LY/Colar-em-Pedra-Natural-139-00.jpg" },
+            { id: 17, name: "Colar em Prata", price: "", category: "colares", img: "https://i.ibb.co/k6c0CJcB/Colar-em-Prata-89-00.jpg" },
+            { id: 18, name: "Colar Espírito Santo", price: "", category: "colares", img: "https://i.ibb.co/twdX5YGG/Colar-Espirito-Santo-119-00.jpg" },
+            { id: 19, name: "Colar Estrela", price: "", category: "colares", img: "https://i.ibb.co/WvW6BWC0/Colar-Estrela-99-00.jpg" },
+            { id: 20, name: "Colar Estrela de Davi", price: "", category: "colares", img: "https://i.ibb.co/xtjXJ004/Colar-Estrela-de-Davi-119-00.jpg" },
+            { id: 21, name: "Colar Fio de Nylon", price: "", category: "colares", img: "https://i.ibb.co/DPS5zHjc/Colar-Fio-de-Nylon-69-00.jpg" },
+            { id: 22, name: "Colar Flor de Lotus", price: "", category: "colares", img: "https://i.ibb.co/8ndWR6FS/Colar-Flor-de-Lotus-139-00.jpg" },
+            { id: 23, name: "Colar Laminado 2mm", price: "", category: "colares", img: "https://i.ibb.co/gFRwvH1B/Colar-Laminado-2mm-159-00.jpg" },
+            { id: 24, name: "Colar Mandala", price: "", category: "colares", img: "https://i.ibb.co/vx2s5rf6/Colar-Mandala-139-00.jpg" },
+            { id: 25, name: "Colar Menina", price: "", category: "colares", img: "https://i.ibb.co/MybnsjvG/Colar-Menina-109-00.jpg" },
+            { id: 26, name: "Colar Mini Coração", price: "", category: "colares", img: "https://i.ibb.co/rK1YDJ4w/Colar-Mini-Cora-o-129-00.jpg" },
+            { id: 27, name: "Colar Olho Grego", price: "", category: "colares", img: "https://i.ibb.co/v45J4Cf4/Colar-Olho-Grego-99-00.jpg" },
+            { id: 28, name: "Colar Olho Grego V1", price: "", category: "colares", img: "https://i.ibb.co/Jw4HwjvX/Colar-Olho-Grego-V1-109-00.jpg" },
+            { id: 29, name: "Colar Olho Grego V2", price: "", category: "colares", img: "https://i.ibb.co/N68Rv1Z3/Colar-Olho-Grego-V2-109-00.jpg" },
+            { id: 30, name: "Colar Redondo", price: "", category: "colares", img: "https://i.ibb.co/Tq4nGM41/Colar-Redondo-99-00.jpg" },
+            { id: 31, name: "Colar Riviera", price: "", category: "colares", img: "https://i.ibb.co/FFJhQxJ/Colar-Riviera-149-00.jpg" },
+            { id: 32, name: "Colar Trevo", price: "", category: "colares", img: "https://i.ibb.co/nMB1qgbG/Colar-Trevo-99-00.jpg" },
+            { id: 33, name: "Corrente Masculina 60cm", price: "", category: "colares", img: "https://i.ibb.co/PZZj4PH6/Corrente-Masculina-60cm-149-00.jpg" },
+
+// --- BERLOQUES ---
+            { id: 34, name: "Berloque All Star", price: 59.90, category: "berloques", img: "https://i.ibb.co/pD0xYnN/Berloque-ALL-Star.jpg" },
+            { id: 35, name: "Berloque Arco-íris", price: 59.90, category: "berloques", img: "https://i.ibb.co/JWRcLhTm/Berloque-Arco-ris.jpg" },
+            { id: 36, name: "Berloque Avião", price: 59.90, category: "berloques", img: "https://i.ibb.co/Z12FwVyW/Berloque-Avi-o.jpg" },
+            { id: 37, name: "Berloque Bike", price: 59.90, category: "berloques", img: "https://i.ibb.co/VYpFV9pB/Berloque-Bike.jpg" },
+            { id: 38, name: "Berloque Borboleta Prata", price: 59.90, category: "berloques", img: "https://i.ibb.co/j9hT1zHc/Berloque-Borboleta-Prata.jpg" },
+            { id: 39, name: "Berloque Carro Prata", price: 59.90, category: "berloques", img: "https://i.ibb.co/sp5ww8cG/Berloque-Carro-Prata.jpg" },
+            { id: 40, name: "Berloque Carro", price: 59.90, category: "berloques", img: "https://i.ibb.co/vCQVJTL7/Berloque-Carro.jpg" },
+            { id: 41, name: "Berloque Cereja", price: 59.90, category: "berloques", img: "https://i.ibb.co/qMLxWnBy/Berloque-Cereja.jpg" },
+            { id: 42, name: "Berloque Coco Verde", price: 59.90, category: "berloques", img: "https://i.ibb.co/pvhC8rGG/Berloque-Coco-Verde.jpg" },
+            { id: 43, name: "Berloque Coquetel", price: 59.90, category: "berloques", img: "https://i.ibb.co/B2ZbDGrs/Berloque-Coquetel.jpg" },
+            { id: 44, name: "Berloque Coração Colorido", price: 59.90, category: "berloques", img: "https://i.ibb.co/KzxXYKSN/Berloque-Cora-o-Colorido.jpg" },
+            { id: 45, name: "Berloque Cupcake", price: 59.90, category: "berloques", img: "https://i.ibb.co/V01r5WXJ/Berloque-Cupcake.jpg" },
+            { id: 46, name: "Berloque Diário", price: 59.90, category: "berloques", img: "https://i.ibb.co/cc6DsqFq/Berloque-Di-rio.jpg" },
+            { id: 47, name: "Berloque Estrela de Davi", price: 59.90, category: "berloques", img: "https://i.ibb.co/PZ62FxQm/Berloque-Estrela-de-Davi.jpg" },
+            { id: 48, name: "Berloque Gatinho Rosa", price: 59.90, category: "berloques", img: "https://i.ibb.co/W41vkQmZ/Berloque-Gatinho-Rosa.jpg" },
+            { id: 49, name: "Berloque Gatinho", price: 59.90, category: "berloques", img: "https://i.ibb.co/xScph0QC/Berloque-Gatinho.jpg" },
+            { id: 50, name: "Berloque Gato", price: 59.90, category: "berloques", img: "https://i.ibb.co/qM8NJzDS/Berloque-Gato.jpg" },
+            { id: 51, name: "Berloque Guitarra", price: 59.90, category: "berloques", img: "https://i.ibb.co/v6ysQXjR/Berloque-Guitarra.jpg" },
+            { id: 52, name: "Berloque Joaninha", price: 59.90, category: "berloques", img: "https://i.ibb.co/HRK49mx/Berloque-Joaninha.jpg" },
+            { id: 53, name: "Berloque Moto", price: 59.90, category: "berloques", img: "https://i.ibb.co/wh0mmrMN/Berloque-Moto.jpg" },
+            { id: 54, name: "Berloque Pata de Gato", price: 59.90, category: "berloques", img: "https://i.ibb.co/mrnTK1F9/Berloque-Pata-de-Gato.jpg" },
+            { id: 55, name: "Berloque Pezinho", price: 59.90, category: "berloques", img: "https://i.ibb.co/KxFqpJkz/Berloque-Pezinho.jpg" },
+            { id: 56, name: "Berloque Sakura", price: 59.90, category: "berloques", img: "https://i.ibb.co/Y4KpFDFk/Berloque-Sakura.jpg" },
+            { id: 57, name: "Berloque Sorvete", price: 59.90, category: "berloques", img: "https://i.ibb.co/V0DDvfFz/Berloque-Sorvete.jpg" },
+            { id: 58, name: "Berloque Suco", price: 59.90, category: "berloques", img: "https://i.ibb.co/Hf62ffbC/Berloque-Suco.jpg" },
+            { id: 59, name: "Berloque Taça de Vinho", price: 59.90, category: "berloques", img: "https://i.ibb.co/Ls0pXrb/Berloque-Ta-a-de-Vinho.jpg" },
+            { id: 60, name: "Berloque Tartaruga", price: 59.90, category: "berloques", img: "https://i.ibb.co/1yzTw3k/Berloque-Tartaruga.jpg" },
+            { id: 61, name: "Berloque Torre Eiffel", price: 59.90, category: "berloques", img: "https://i.ibb.co/6R5zt64X/Berloque-Torre-Eifel.jpg" },
+            { id: 62, name: "Berloque Uva", price: 59.90, category: "berloques", img: "https://i.ibb.co/qMZ40W6p/Berloque-Uva.jpg" },
+
+            // --- ANÉIS (PREÇO ÚNICO R$ 79,90) ---
+             { id: 63, name: "Anel Duplo Pedra Zircônia", price: 79.90, category: "aneis", img: "https://i.ibb.co/z99zkMS/An-is-em-Prata-925-Cj1.jpg" },
+             { id: 64, name: "Anel em Prata 925 Coração CJ1", price: 79.90, category: "aneis", img: "https://i.ibb.co/39ww4JVy/An-is-em-Prata-925.jpg" },
+             { id: 65, name: "Anel em Prata 925 Coração", price: 79.90, category: "aneis", img: "https://i.ibb.co/0VB0NMQW/An-is-Olho-Grego.jpg" },
+             { id: 66, name: "Anel em Prata 925 Coraçãozinho", price: 79.90, category: "aneis", img: "https://i.ibb.co/G4KF9QDx/An-is-Pedras-Azuis.jpg" },
+             { id: 67, name: "Anel em Prata 925 Gota", price: 79.90, category: "aneis", img: "https://i.ibb.co/DfLZ1dB5/An-is-Pedras-Coloridas-2cj.jpg" },
+             { id: 68, name: "Anel em Prata 925 Clássico", price: 79.90, category: "aneis", img: "https://i.ibb.co/yFrKdq7G/An-is-Pedras-Coloridas.jpg" },
+             { id: 69, name: "Anel em Prata com Pedra Zircônia", price: 79.90, category: "aneis", img: "https://i.ibb.co/V0WD2DyW/An-is-Pedras-Losango.jpg" },
+             { id: 70, name: "Anel em Prata Coração V1", price: 79.90, category: "aneis", img: "https://i.ibb.co/ynHyYX1Q/An-is-Pedras-Naturais-Cj1.jpg" },
+             { id: 71, name: "Anel em Prata Coração", price: 79.90, category: "aneis", img: "https://i.ibb.co/XvFh4sw/An-is-Pedras-Naturais-Cj2.jpg" },
+             { id: 72, name: "Anel em Prata Estrela", price: 79.90, category: "aneis", img: "https://i.ibb.co/VpwjdjG1/An-is-Pedras-Naturais-Cj3.jpg" },
+             { id: 73, name: "Anel em Prata Pedra Zircônia", price: 79.90, category: "aneis", img: "https://i.ibb.co/NnrZbcS6/An-is-Pedras-Naturais-e-Brilhantes.jpg" },
+             { id: 74, name: "Anel em Prata Pedras Zircônia Cintilante", price: 79.90, category: "aneis", img: "https://i.ibb.co/Pvgt6yZf/An-is-Quadrados-Pedra-Azul.jpg" },
+             { id: 75, name: "Anel em Prata Pedras Zircônia Cintilantes V1", price: 79.90, category: "aneis", img: "https://i.ibb.co/Xk3mrpHF/Anel-Duplo-Pedra-Zirc-nia.jpg" },
+             { id: 76, name: "Anel em Prata Pedras Zircônia Cintilantes", price: 79.90, category: "aneis", img: "https://i.ibb.co/s94rx11m/Anel-em-Prata-925-Cora-o-CJ1.jpg" },
+             { id: 77, name: "Anel em Prata Quadrado", price: 79.90, category: "aneis", img: "https://i.ibb.co/p61cq9X0/Anel-em-Prata-925-cora-o.jpg" },
+             { id: 78, name: "Anel em Prata Redondo", price: 79.90, category: "aneis", img: "https://i.ibb.co/cSzTLqLD/Anel-em-Prata-925-Cora-ozinho.jpg" },
+             { id: 79, name: "Anel em Prata Solitária V1", price: 79.90, category: "aneis", img: "https://i.ibb.co/kNDp0mz/Anel-em-Prata-925-Gota.jpg" },
+             { id: 80, name: "Anel em Prata Solitária", price: 79.90, category: "aneis", img: "https://i.ibb.co/NgH9gs2v/Anel-em-Prata-925.jpg" },
+             { id: 81, name: "Anel em Prata Triangulado", price: 79.90, category: "aneis", img: "https://i.ibb.co/GQpjXFpb/Anel-em-Prata-com-Pedra-Zirc-nia.jpg" },
+             { id: 82, name: "Anel em Prata V1", price: 79.90, category: "aneis", img: "https://i.ibb.co/4wVXxjKM/Anel-em-Prata-Cora-o-V1.jpg" },
+             { id: 83, name: "Anel em Prata Zircônia", price: 79.90, category: "aneis", img: "https://i.ibb.co/ymsMZDqB/Anel-em-Prata-Cora-o.jpg" },
+             { id: 84, name: "Anel Losango", price: 79.90, category: "aneis", img: "https://i.ibb.co/zhNPcsdL/Anel-em-Prata-Estrela.jpg" },
+             { id: 85, name: "Anel Quadriculado", price: 79.90, category: "aneis", img: "https://i.ibb.co/84nMZrZ6/Anel-em-Prata-Pedra-Zirc-nia.jpg" },
+             { id: 86, name: "Anel Solitária em Pedrinhas", price: 79.90, category: "aneis", img: "https://i.ibb.co/LdpD6Xry/Anel-em-Prata-Pedras-Zirc-nia-Cintilante.jpg" },
+             { id: 87, name: "Anel Solitária em Prata Fino Pedras Quadradas", price: 79.90, category: "aneis", img: "https://i.ibb.co/0RwCsVFz/Anel-em-Prata-Pedras-Zirc-nia-Cintilantes-V1.jpg" },
+             { id: 88, name: "Anel Solitária em Prata Pedra Quadrada", price: 79.90, category: "aneis", img: "https://i.ibb.co/fzXMmwcp/Anel-em-Prata-Pedras-Zirc-nia-Cintilantes.jpg" },
+             { id: 89, name: "Anel Solitária em Prata Pedras Quadradas", price: 79.90, category: "aneis", img: "https://i.ibb.co/s9grvQ7c/Anel-em-Prata-Quadrado.jpg" },
+             { id: 90, name: "Anel Solitária em Prata V1", price: 79.90, category: "aneis", img: "https://i.ibb.co/d0JqNLmR/Anel-em-Prata-Redondo.jpg" },
+             { id: 91, name: "Anel Solitária em Prata", price: 79.90, category: "aneis", img: "https://i.ibb.co/9mzKV73K/Anel-em-Prata-Solit-ria-V1.jpg" },
+             { id: 92, name: "Anel Solitária Pedra Única", price: 79.90, category: "aneis", img: "https://i.ibb.co/WNgdvj6c/Anel-em-Prata-Solit-ria.jpg" },
+             { id: 93, name: "Anel Solitário Pedra Cintilante", price: 79.90, category: "aneis", img: "https://i.ibb.co/Z69gHzDy/Anel-em-Prata-Triangulado.jpg" },
+             { id: 94, name: "Anéis em Prata 925 Conjunto 1", price: 79.90, category: "aneis", img: "https://i.ibb.co/GvVk1j46/Anel-em-Prata-V1.jpg" },
+             { id: 95, name: "Anéis em Prata 925 Clássicos", price: 79.90, category: "aneis", img: "https://i.ibb.co/RTjv3Nrf/Anel-em-Prata-Zirc-nia.jpg" },
+             { id: 96, name: "Anéis Olho Grego", price: 79.90, category: "aneis", img: "https://i.ibb.co/YTkThytq/Anel-Losango.jpg" },
+             { id: 97, name: "Anéis Pedras Azuis", price: 79.90, category: "aneis", img: "https://i.ibb.co/DD9dM8Xb/Anel-Quadriculado.jpg" },
+
+            // --- BRINCOS & ARGOLAS ADICIONADOS ---
+            { id: 106, name: "Brinco Argola Menor V1", price: 59.90, category: "argolas", img: "https://i.ibb.co/VWs48LyP/Brinco-Argola-Menor-V1-59-90.jpg" },
+            { id: 107, name: "Brinco Argola Menor", price: 79.90, category: "argolas", img: "https://i.ibb.co/MDYTvYPR/Brinco-Argola-Menor-79-90.jpg" },
+            { id: 108, name: "Brinco Argola V1", price: 58.00, category: "argolas", img: "https://i.ibb.co/RkNF2LVM/Brinco-Argola-V1-58-00.jpg" },
+            { id: 109, name: "Brinco Argola V2", price: 89.00, category: "argolas", img: "https://i.ibb.co/fdXGW19F/Brinco-Argola-V2-89-00.jpg" },
+            { id: 110, name: "Brinco Argola V3", price: 68.00, category: "argolas", img: "https://i.ibb.co/1GxwzDJg/Brinco-Argola-V3-68-00.jpg" },
+            { id: 111, name: "Brinco Argola", price: 39.00, category: "argolas", img: "https://i.ibb.co/1NqwTsc/Brinco-Argola-39-00.jpg" },
+            { id: 112, name: "Brinco Argolas V1", price: 59.00, category: "argolas", img: "https://i.ibb.co/MxWWLQ1h/Brinco-Argolas-V1-59-00.jpg" },
+            { id: 113, name: "Brinco Argolas", price: 39.00, category: "argolas", img: "https://i.ibb.co/7tnznrb5/Brinco-Argolas-39-00.jpg" },
+            { id: 114, name: "Brinco Coração", price: 38.00, category: "brincos", img: "https://i.ibb.co/Ndsr2Dbt/Brinco-Cora-o-38-00.jpg" },
+            { id: 115, name: "Brinco Ear Cuff Coroas", price: 69.00, category: "brincos", img: "https://i.ibb.co/TqwVkgps/Brinco-Ear-Cruff-Coroas-69-00.jpg" },
+            { id: 116, name: "Brinco em Prata Argolinhas", price: 49.00, category: "argolas", img: "https://i.ibb.co/ycqW4KsX/Brinco-em-Prata-Argolinhas-49-00.jpg" },
+            { id: 117, name: "Brinco em Prata Pcs", price: 69.00, category: "brincos", img: "https://i.ibb.co/LzR5ZhcK/Brinco-em-Prata-pcs-69-00.jpg" },
+            { id: 118, name: "Brinco Estrelado", price: 89.00, category: "brincos", img: "https://i.ibb.co/MDLvV1T0/Brinco-Estrelado-89-00.jpg" },
+            { id: 119, name: "Brinco Fake", price: 49.00, category: "brincos", img: "https://i.ibb.co/Q77rFy7k/Brinco-Fake-49-00.jpg" },
+            { id: 120, name: "Brinco F Prata", price: 29.90, category: "brincos", img: "https://i.ibb.co/1Y1NH3sN/Brinco-F-Prata-29-90.jpg" },
+            { id: 121, name: "Brinco Flor de Lótus", price: 89.00, category: "brincos", img: "https://i.ibb.co/9mcmCvg2/Brinco-Flor-de-L-tus-89-00.jpg" },
+            { id: 122, name: "Brinco Florido", price: 79.00, category: "brincos", img: "https://i.ibb.co/WN6RS8jp/Brinco-Florido-79-00.jpg" },
+            { id: 123, name: "Brinco Folha", price: 79.00, category: "brincos", img: "https://i.ibb.co/23SyqpjM/Brinco-Folha-79-00.jpg" },
+            { id: 124, name: "Brinco Folhagem", price: 69.00, category: "brincos", img: "https://i.ibb.co/GQk9wJXM/Brinco-Folhagem-69-00.jpg" },
+            { id: 125, name: "Brinco Gota Estrelado", price: 69.00, category: "brincos", img: "https://i.ibb.co/4kCDq4z/Brinco-Gota-Estrelado-69-00.jpg" },
+            { id: 126, name: "Brinco Gota Redonda", price: 89.00, category: "brincos", img: "https://i.ibb.co/xKpLT0gZ/Brinco-Gota-Redonda-89-00.jpg" },
+            { id: 127, name: "Brinco Gota", price: 89.00, category: "brincos", img: "https://i.ibb.co/ymP6YYnw/Brinco-Gota-89-00.jpg" },
+            { id: 128, name: "Brinco Palmeira", price: 69.00, category: "brincos", img: "https://i.ibb.co/vC7tf71V/Brinco-Palmeira-69-00.jpg" },
+            { id: 129, name: "Brinco Prata Bolinha", price: 49.00, category: "brincos", img: "https://i.ibb.co/dJB8CY2p/Brinco-Prata-Bolinha-49-00.jpg" },
+            { id: 130, name: "Brinco Prata Coraçaozinho", price: 39.00, category: "brincos", img: "https://i.ibb.co/4RLmd3pQ/Brinco-Prata-Cora-ozinho-39-00.jpg" },
+            { id: 131, name: "Brinco Prata Gota", price: 69.00, category: "brincos", img: "https://i.ibb.co/4RXJsJrq/Brinco-Prata-Gota-69-00.jpg" },
+            { id: 132, name: "Brinco Prata Lua", price: 79.00, category: "brincos", img: "https://i.ibb.co/snpYDt7/Brinco-Prata-Lua-79-00.jpg" },
+            { id: 133, name: "Brinco Prata Quadrado", price: 79.00, category: "brincos", img: "https://i.ibb.co/MDrK5Z72/Brinco-Prata-Quadrado-79-00.jpg" },
+            { id: 134, name: "Brinco Prata Redondo", price: 59.00, category: "brincos", img: "https://i.ibb.co/NdMm7LQB/Brinco-Prata-Redondo-59-00.jpg" },
+            { id: 135, name: "Brinco Prata V1", price: 69.00, category: "brincos", img: "https://i.ibb.co/dshf0wGs/Brinco-Prata-V1-69-00.jpg" },
+            { id: 136, name: "Brinco Prata V2", price: 69.00, category: "brincos", img: "https://i.ibb.co/YFKmmz2f/Brinco-Prata-V2-69-00.jpg" },
+            { id: 137, name: "Brinco Prata V3", price: 89.00, category: "brincos", img: "https://i.ibb.co/dJKCZ1kN/Brinco-Prata-V3-89-00.jpg" },
+            { id: 138, name: "Brinco Prata", price: 119.00, category: "brincos", img: "https://i.ibb.co/fY2BpZsx/Brinco-Prata-119-00.jpg" },
+            { id: 139, name: "Brinco Redondo c/ Detalhes", price: 69.00, category: "brincos", img: "https://i.ibb.co/35MQb652/Brinco-Redondo-c-Detalhes-69-00.jpg" },
+            { id: 140, name: "Brinco Redondo Prateado", price: 59.00, category: "brincos", img: "https://i.ibb.co/9mzww13h/Brinco-Redondo-Prateado-59-00.jpg" },
+            { id: 141, name: "Brinco Redondo", price: 49.00, category: "brincos", img: "https://i.ibb.co/RTm9WBRF/Brinco-Redondo-49-00.jpg" },
+            { id: 142, name: "Brincos Coração e Estrela Prata", price: 49.00, category: "brincos", img: "https://i.ibb.co/hFJmgtNX/Brincos-Cora-o-e-Estrela-Prata-49-00.jpg" },
+            { id: 143, name: "Brincos Coração Martelado", price: 69.00, category: "brincos", img: "https://i.ibb.co/WWcdh7Kn/Brincos-Cora-o-Martelado-69-00.jpg" },
+            { id: 144, name: "Brincos Ear Cuff Coração", price: 69.00, category: "brincos", img: "https://i.ibb.co/6SXnq4K/Brincos-Ear-Cruff-Cora-o-69-00.jpg" },
+            { id: 145, name: "Brincos Estrela Dupla", price: 89.00, category: "brincos", img: "https://i.ibb.co/LXz7jPcg/Brincos-Estrela-Dupla-89-00.jpg" },
+            { id: 146, name: "Brincos Pedras Naturais V2", price: 59.00, category: "brincos", img: "https://i.ibb.co/q3Sq0DBx/Brincos-Pedras-Naturais-V2-59-00.jpg" },
+            { id: 147, name: "Brincos Pedras Naturais V3", price: 59.00, category: "brincos", img: "https://i.ibb.co/7x7pZRJB/Brincos-Pedras-Naturais-V3-59-00.jpg" },
+            { id: 148, name: "Brincos Pedras Naturais", price: 59.00, category: "brincos", img: "https://i.ibb.co/1Yffnbhf/Brincos-Pedras-Naturais-59-00.jpg" },
+            { id: 149, name: "Brincos Pedras Naturais V1", price: 59.00, category: "brincos", img: "https://i.ibb.co/xKXnf6Hk/Brincos-Perdas-Naturais-V1-59-00.jpg" },
+            { id: 150, name: "Brincos Prata 925", price: 69.00, category: "brincos", img: "https://i.ibb.co/fdsrqsRJ/Brincos-Prata-925-69-00.jpg" },
+            { id: 151, name: "Cj Brincos Coração", price: 39.00, category: "brincos", img: "https://i.ibb.co/Kc8W51hH/Cj-Brincos-Cora-o-39-00.jpg" },
+            { id: 152, name: "Cj Coração e Bolinha", price: 49.00, category: "brincos", img: "https://i.ibb.co/tTwZYN36/Cj-Cora-o-e-Bolinha-49-00.jpg" },
+            { id: 153, name: "Conjunto de Argolas", price: 139.00, category: "argolas", img: "https://i.ibb.co/C3m58qLq/Conjunto-de-Argolas-139-00.jpg" },
+            { id: 154, name: "Trio de Brinco", price: 69.00, category: "brincos", img: "https://i.ibb.co/srS5z13/Trio-de-Brinco-69-00.jpg" },
+
+            // --- PINGENTES ADICIONADOS ---
+            { id: 155, name: "Pingente Borboleta", price: "", category: "pingente", img: "https://i.ibb.co/RGkPnrD1/Pingente-Borboleta-39-00.jpg" },
+            { id: 156, name: "Pingente Borboleta Pedrinhas", price: "", category: "pingente", img: "https://i.ibb.co/dJmq1JwQ/Pingente-Borboleta-pedrinhas-39-00.jpg" },
+            { id: 157, name: "Pingente Coração", price: "", category: "pingente", img: "https://i.ibb.co/bjTXxGN2/Pingente-Cora-o-39-00.jpg" },
+            { id: 158, name: "Pingente Coração Pedrinhas", price: "", category: "pingente", img: "https://i.ibb.co/KjgKvJ05/Pingente-Cora-o-Pedrinhas-39-00.jpg" },
+            { id: 159, name: "Pingente Cruz", price: "", category: "pingente", img: "https://i.ibb.co/pBmQw0BX/Pingente-Cruz-89-00.jpg" },
+,
+            // --- PULSEIRAS ADICIONADAS ---
+            { id: 160, name: "Pulseira Bahiana", price: "", category: "pulseiras", img: "https://i.ibb.co/CKGJdHcd/Pulseira-Bahiana-79-00.jpg" },
+            { id: 161, name: "Pulseira Bola Grande", price: "", category: "pulseiras", img: "https://i.ibb.co/1fZT1qYD/Pulseira-Bola-Grande-129-00.jpg" },
+            { id: 162, name: "Pulseira Bola Media", price: "", category: "pulseiras", img: "https://i.ibb.co/TMm9pDjQ/Pulseira-Bola-Media-99-00.jpg" },
+            { id: 163, name: "Pulseira Comum", price: "", category: "pulseiras", img: "https://i.ibb.co/wr4GTcK5/Pulseira-Comum-79-00.jpg" },
+            { id: 164, name: "Pulseira Coração", price: "", category: "pulseiras", img: "https://i.ibb.co/VYNQGC8t/Pulseira-Cora-o-79-00.jpg" },
+            { id: 165, name: "Pulseira Coração Pequeno", price: "", category: "pulseiras", img: "https://i.ibb.co/r2wy2V7p/Pulseira-Cora-o-Pequeno-79-00.jpg" },
+            { id: 166, name: "Pulseira de Bolinha", price: "", category: "pulseiras", img: "https://i.ibb.co/QF1rp9Kw/Pulseira-de-Bolinha-79-00.jpg" },
+            { id: 167, name: "Pulseira Dupla Riviera", price: "", category: "pulseiras", img: "https://i.ibb.co/zWxhzs0Q/Pulseira-Dupla-Riviera-199-00.jpg" },
+            { id: 168, name: "Pulseira Fio", price: "", category: "pulseiras", img: "https://i.ibb.co/F11QrxV/Pulseira-Fio-89-00.jpg" },
+            { id: 169, name: "Pulseira Fita", price: "", category: "pulseiras", img: "https://i.ibb.co/prwNDSpZ/Pulseira-Fita-99-00.jpg" },
+            { id: 170, name: "Pulseira Lacraia 1.5mm", price: "", category: "pulseiras", img: "https://i.ibb.co/bgTswzRN/Pulseira-Lacraia-1-5mm-79-00.jpg" },
+            { id: 171, name: "Pulseira Mini Coração", price: "", category: "pulseiras", img: "https://i.ibb.co/5xsWZWDN/Pulseira-Mini-Cora-o-79-00.jpg" },
+            { id: 172, name: "Pulseira Olho Grego", price: "", category: "pulseiras", img: "https://i.ibb.co/v6DBmtzF/Pulseira-Olho-Grego-79-00.jpg" },
+            { id: 173, name: "Pulseira Prata Comum", price: "", category: "pulseiras", img: "https://i.ibb.co/LX4CSq57/Pulseira-Prata-Comum-79-00.jpg" },
+            { id: 174, name: "Pulseira Rabo de Rato", price: "", category: "pulseiras", img: "https://i.ibb.co/B23vN1sB/Pulseira-Rabo-de-Rato-79-00.jpg" },
+            { id: 175, name: "Pulseira Terço Delicado", price: "", category: "pulseiras", img: "https://i.ibb.co/SDTbtDrk/Pulseira-Ter-o-Delicado-99-00.jpg" },
+            { id: 176, name: "Pulseira Terço Perolas", price: "", category: "pulseiras", img: "https://i.ibb.co/WWSDtbgM/Pulseira-Ter-o-Perolas-89-00.jpg" },
+            { id: 177, name: "Pulseira Trevo Preto", price: "", category: "pulseiras", img: "https://i.ibb.co/4Rm4Pczk/Pulseira-Trevo-Preto-79-00.jpg" },
+            { id: 178, name: "Pulseira Trevo Variavel", price: "", category: "pulseiras", img: "https://i.ibb.co/YBQgcJPY/Pulseira-Trevo-Variavel-79-00.jpg" },
+        ];
+
+        // Renderizar Produtos Extraindo o Preço Dinamicamente (Seguro)
+        function renderProducts(productsToRender) {
+            const grid = document.getElementById('productGrid'); grid.innerHTML = '';
+            productsToRender.forEach(prod => {
+                let precoFinal = 0;
+
+                // Se já existir a propriedade "price" definida no objeto, usa ela de prioridade
+                if (prod.price) {
+                    precoFinal = prod.price;
+                } else {
+                    // Puxa o preço do link caso não tenha sido preenchido
+                    const match = prod.img.match(/\((\d+,\d{2})\)/) || prod.img.match(/-(\d+)-(\d{2})/);
+                    if (match) {
+                        if (match[1].includes(',')) {
+                            precoFinal = parseFloat(match[1].replace(',', '.'));
+                        } else {
+                            precoFinal = parseFloat(match[1] + '.' + match[2]);
+                        }
+                    } else {
+                        precoFinal = 0.00;
+                    }
+                }
+
+                grid.innerHTML += `
+                    <div class="product-card animate-smooth" data-category="${prod.category}">
+                        <img src="${prod.img}" alt="${prod.name}" loading="lazy">
+                        <div class="product-name">${prod.name} em Prata 925</div>
+                        <div class="product-price">R$ ${precoFinal.toFixed(2).replace('.', ',')}</div>
+                        <button class="btn-comprar" onclick="addToCart('${prod.name}', ${precoFinal})">Comprar Agora</button>
+                    </div>
+                `;
+            });
+        }
+
+        renderProducts(catalog);
+
+        // Slide Banner Control
+        const slides = document.querySelectorAll('.slide');
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 5000);
+
+        // Mascaras de Input
+        function maskCPF(input) {
+            let val = input.value.replace(/\D/g, ''); if (val.length > 11) val = val.slice(0, 11);
+            val = val.replace(/(\d{3})(\d)/, '$1.$2'); val = val.replace(/(\d{3})(\d)/, '$1.$2'); val = val.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+            input.value = val;
+        }
+        function maskCEP(input) {
+            let val = input.value.replace(/\D/g, ''); if (val.length > 8) val = val.slice(0, 8);
+            val = val.replace(/^(\d{5})(\d)/, '$1-$2'); input.value = val;
+        }
+
+        async function buscarCEP(cep) {
+            const cepLimpo = cep.replace(/\D/g, '');
+            if (cepLimpo.length === 8) {
+                try {
+                    const response = await fetch(`https://viacep.com.br/ws/${cepLimpo}/json/`);
+                    const data = await response.json();
+                    if (!data.erro) {
+                        document.getElementById('shipEnd').value = data.logradouro;
+                        document.getElementById('shipBairro').value = data.bairro;
+                        document.getElementById('shipCidade').value = data.localidade;
+                        document.getElementById('shipEstado').value = data.uf;
+                        document.getElementById('shipNum').focus();
+                    } else { alert("CEP não encontrado."); }
+                } catch (error) { console.error("Erro ao buscar CEP:", error); }
+            }
+        }
+
+        // Filtros por Categoria Inteligente
+        function filterCategory(category) {
+            if(window.event) window.event.preventDefault();
+            const links = document.querySelectorAll('.nav-menu a'); links.forEach(l => l.classList.remove('active'));
+            if(window.event && window.event.currentTarget.tagName === 'A') { window.event.currentTarget.classList.add('active'); }
+            document.getElementById('vitrine-title').innerText = category === 'todos' ? "Nossas Joias" : "Filtrando: " + category;
+            const filtered = category === 'todos' ? catalog : catalog.filter(p => p.category === category);
+            const grid = document.getElementById('productGrid'); grid.style.opacity = "0"; grid.style.transform = "translateY(15px)";
+            setTimeout(() => { renderProducts(filtered); grid.style.opacity = "1"; grid.style.transform = "translateY(0)"; }, 300);
+        }
+
+        // Barra de Pesquisa em tempo real
+        function searchProducts() {
+            const input = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = catalog.filter(prod => prod.name.toLowerCase().includes(input));
+            renderProducts(filtered);
+        }
+
+        // Operações de Sacola
+      function toggleCart(show) { document.getElementById('cart-sidebar').classList.toggle('open', show); }
+        function addToCart(name, price) { cart.push({ name, price }); updateCart(); toggleCart(true); }
+        function removeItem(index) { cart.splice(index, 1); updateCart(); }
+
+        function updateCart() {
+            const itemsContainer = document.getElementById('cart-items');
+            const giftNotification = document.getElementById('gift-notification');
+            const instNotification = document.getElementById('installment-notification');
+            document.getElementById('cart-count-badge').innerText = cart.length;
+
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '<p style="color:#666;font-size:13px;text-align:center;margin-top:20px;">Sua sacola está vazia.</p>';
+                document.getElementById('cart-subtotal').innerText = 'R$ 0,00'; document.getElementById('cart-shipping').innerText = 'R$ 19,90'; document.getElementById('cart-total').innerText = 'R$ 0,00';
+                giftNotification.innerHTML = ''; instNotification.innerHTML = ''; return;
+            }
+
+            itemsContainer.innerHTML = ''; let subtotal = 0;
+            cart.forEach((item, index) => {
+                subtotal += item.price;
+                itemsContainer.innerHTML += `<div class="cart-item"><div><h5>${item.name}</h5><span>R$ ${item.price.toFixed(2).replace('.', ',')}</span></div><button class="btn-remove" onclick="removeItem(${index})">Remover</button></div>`;
+            });
+
+            let finalShipping = 19.90;
+            if (subtotal >= targetThreshold) {
+                finalShipping = 0;
+                // ADICIONEI A ANIMAÇÃO KEYFRAME DIRETO VIA STYLE PARA SURGIR COM EFEITO POP SUBINDO
+                giftNotification.innerHTML = '<div class="gift-success">🎁 SUCESSO! Você ganhou <strong>Frete Grátis</strong> + <strong>Porta-Joias</strong> de brinde!<br><div style="text-align:center;margin-top:10px;"><img src="https://i.ibb.co/tTtFkTXd/Whats-App-Image-2026-06-24-at-3-20-13-PM.jpg" alt="Porta-Joias" style="width:120px;height:120px;object-fit:cover;border-radius:10px;border:1px solid #ddd;box-shadow:0 4px 8px rgba(0,0,0,0.1);animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;"></div></div><style>@keyframes popIn { 0% { opacity: 0; transform: translateY(15px) scale(0.9); } 100% { opacity: 1; transform: translateY(0) scale(1); } }</style>';
+            } else {
+                giftNotification.innerHTML = `<div class="gift-progress">Faltam só <strong>R$ ${(targetThreshold - subtotal).toFixed(2).replace('.', ',')}</strong> para ganhar Frete Grátis + Brinde!</div>`;
+            }
+
+            if (subtotal >= 300) instNotification.innerHTML = `<div class="installment-info">💳 Parcelamento em até <strong>6x sem juros</strong> no link da InfinityPay ou outro banco!</div>`;
+            else instNotification.innerHTML = `<div class="installment-info">💳 Parcele suas joias via InfinityPay ou outro banco no WhatsApp.</div>`;
+
+            document.getElementById('cart-subtotal').innerText = `R$ ${subtotal.toFixed(2).replace('.', ',')}`;
+            document.getElementById('cart-shipping').innerText = finalShipping === 0 ? 'GRÁTIS' : `R$ ${finalShipping.toFixed(2).replace('.', ',')}`;
+            document.getElementById('cart-total').innerText = `R$ ${(subtotal + finalShipping).toFixed(2).replace('.', ',')}`;
+        }
+
+        function openCheckout() { if (cart.length === 0) return; document.getElementById('checkout-modal').classList.add('open'); }
+        function closeCheckout() { document.getElementById('checkout-modal').classList.remove('open'); }
+        function selectPayment(type) { selectedPaymentType = type; document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected')); window.event.currentTarget.classList.add('selected'); }
+
+        function processCheckout() {
+            const nome = document.getElementById('shipNome').value.trim(); const cpf = document.getElementById('shipCPF').value.trim();
+            const rua = document.getElementById('shipEnd').value.trim(); const num = document.getElementById('shipNum').value.trim();
+            const bairro = document.getElementById('shipBairro').value.trim(); const city = document.getElementById('shipCidade').value.trim();
+            const estado = document.getElementById('shipEstado').value; const cep = document.getElementById('shipCEP').value.trim();
+
+            if (!nome || !rua || !num || !bairro || !city || !estado || !cep || cpf.length < 14) { alert('Por favor, preencha todos os campos corretamente (inclusive o CPF completo) para o envio!'); return; }
+
+            let itemText = ''; cart.forEach(item => { itemText += `- ${item.name} (R$ ${item.price.toFixed(2).replace('.', ',')})\n`; });
+            const subtotalValue = parseFloat(document.getElementById('cart-subtotal').innerText.replace('R$ ', '').replace('.', '').replace(',', '.'));
+            const totalText = document.getElementById('cart-total').innerText;
+            const formaPgto = selectedPaymentType === 'pix' ? 'Pix' : 'Cartão de Crédito (InfinityPay) ou outro banco';
+            let brindeTxt = subtotalValue >= 500 ? "\n🎁 *Recompensa:* Frete Grátis + Brinde Porta-Joias Inclusion!" : "";
+
+            const message = encodeURIComponent(
+                `Olá Gizelle! Novo pedido de Joias em Prata finalizado no site:\n\n${itemText}${brindeTxt}\nForma de Pagamento: *${formaPgto}*\n*Total Geral:* ${totalText}\n\n` +
+                `===============================\n` +
+                `📌 *DADOS DE ENTREGA COLETADOS:*\n` +
+                `- Nome: ${nome}\n` +
+                `- CPF: ${cpf}\n` +
+                `- Endereço: ${rua}, Nº ${num}\n` +
+                `- Bairro: ${bairro}\n` +
+                `- Cidade/UF: ${city} - ${estado}\n` +
+                `- CEP: ${cep}\n` +
+                `===============================\n\n` +
+                `👉 Já preenchi os dados acima. Pode gerar a chave Pix ou o link correspondente para eu pagar, anexar o comprovante aqui e darmos andamento ao envio!`
+            );
+            window.open(`https://api.whatsapp.com/send?phone=${whatsappNumber}&text=${message}`, '_blank');
+        }
+    </script>
+    <div class="garantia-obs-container">
+    <div class="garantia-obs-content">
+        <p><strong>Observação importante sobre a garantia:</strong> Garantimos a autenticidade da Prata 925; porém, não nos responsabilizamos por perdas de pedras, peças quebradas, impacto, contato com produtos químicos ou armazenamento inadequado.</p>
+    </div>
+</div>
+
+<style>
+.garantia-obs-container {
+    width: 100%;
+    background-color: #f9f9f9; /* Um fundo cinza bem clarinho para destacar sutilmente */
+    padding: 20px 10px;
+    box-sizing: border-box;
+    border-top: 1px solid #eee;
+    margin-top: 40px; /* Dá um espaço das joias acima */
+}
+
+.garantia-obs-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.garantia-obs-content p {
+    font-size: 13px;
+    color: #666; /* Cor do texto mais suave */
+    line-height: 1.6;
+    margin: 0;
+}
+
+.garantia-obs-content strong {
+    color: #333; /* Destaca o título em um tom mais escuro */
+}
+</style>
+</body>
+</html>
